@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — DAI Omni-Gateway (DEMO)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600&family=Lora:ital,wght@0,400;0,500&display=swap" rel="stylesheet">
+<style>
+  /* ===== rYo_STUDIO design system — cyber-alchemical brutalist ===== */
+  :root{
+    --void:#0a0a0c; --void-2:#08070a; --panel:#0c0b0f; --line:#1c1c20; --hair:#121212;
+    --ash:#ece8df; --muted:#7d7a86;
+    --lapis:#9f50e6; --malachite:#00d130; --cinnabar:#ef4444; --moonstone:#c3dff5;
+    --ember:#ff6a1a; --ember-2:#ff8a4d; --amber:#e5b83b; --ferm:#2fd06a;
+    --font-display:'Instrument Serif',Georgia,serif;
+    --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+    --font-body:'Lora',Georgia,serif;
+    --ease:cubic-bezier(.2,0,0,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--void);color:var(--ash);
+    font:15px/1.55 var(--font-body);
+    display:flex;flex-direction:column;min-height:100vh}
+  a{color:var(--lapis);text-decoration:none} a:hover{color:var(--ember-2)}
+
+  .dither{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.06;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");}
+  
+  .eyebrow{font-family:var(--font-mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .title{font-family:var(--font-display);font-size:30px;line-height:1;margin:0;color:var(--lapis);letter-spacing:.01em}
+
+  /* ── header ── */
+  header{padding:18px 28px;border-bottom:1px solid var(--hair);display:flex;align-items:center;gap:16px}
+  header svg.mark{width:34px;height:34px;flex:none}
+  header .brand .eyebrow{margin-top:3px}
+  header .dot{width:9px;height:9px;background:var(--malachite);box-shadow:0 0 12px var(--malachite)}
+  header .dot.off{background:var(--cinnabar);box-shadow:0 0 12px var(--cinnabar)}
+  header .links{display:flex;gap:18px;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-left:auto}
+
+  /* ── layout ── */
+  main{max-width:1100px;margin:0 auto;padding:40px 28px;width:100%}
+  .grid{display:grid;grid-template-columns:300px 1fr;gap:40px;align-items:start}
+
+  /* ── panel shared ── */
+  .panel{border:1px solid var(--line);background:var(--panel);padding:24px}
+  .panel h2{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--moonstone);margin:0 0 20px;}
+  
+  /* ── forms ── */
+  .fgroup{margin-bottom:18px}
+  .fgroup label{display:block;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  input{width:100%;background:var(--void-2);color:var(--ash);border:1px solid var(--line);padding:10px 12px;font-family:var(--font-mono);font-size:13px}
+  input:focus{outline:none;border-color:var(--lapis)}
+  button{background:var(--ember);color:var(--void);font-family:var(--font-mono);font-size:11px;font-weight:600;border:none;padding:12px;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;width:100%;transition:filter var(--ease) 160ms}
+  button:hover{filter:brightness(1.12)}
+  button.ghost{background:transparent;color:var(--ash);border:1px solid var(--line)}
+  button.ghost:hover{border-color:var(--lapis);filter:none}
+  button:disabled{opacity:0.5;cursor:not-allowed}
+  
+  /* ── tag arsenal ── */
+  .tag-box { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tag { font-family:var(--font-mono); font-size:11px; background:var(--void-2); border:1px solid var(--line); color:var(--ash); padding:4px 10px; cursor:pointer; user-select:none; letter-spacing:.04em; transition:border-color 120ms; }
+  .tag:hover { border-color:var(--lapis); }
+  .tag.on { background:#1e0d38; border-color:var(--lapis); color:var(--moonstone); }
+
+  /* ── macro engines ── */
+  .macro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  .engine-btn { background: var(--void-2); color: var(--ash); border: 1px solid var(--line); padding: 20px; text-align: left; cursor: pointer; transition: all 160ms; }
+  .engine-btn:hover { border-color: var(--lapis); background: var(--panel); }
+  .engine-btn .icon { font-size: 24px; margin-bottom: 12px; display: block; }
+  .engine-btn .name { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--moonstone); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 6px; }
+  .engine-btn .desc { font-size: 12px; color: var(--muted); }
+  
+  .discord-engine { margin-top: 20px; border: 1px solid var(--line); background: var(--void-2); padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .discord-engine .info { display: flex; flex-direction: column; gap: 4px; }
+  .discord-engine .name { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--lapis); letter-spacing: .05em; text-transform: uppercase; }
+  .discord-engine .desc { font-size: 12px; color: var(--muted); }
+  .discord-engine button { width: auto; background: var(--lapis); }
+
+  /* ── log / status ── */
+  .log{background:var(--void-2);border:1px solid var(--line);padding:14px;font-family:var(--font-mono);font-size:11px;color:var(--muted);height:180px;overflow-y:auto;white-space:pre-wrap;margin-top:20px}
+  .log .err{color:var(--cinnabar)}
+  .log .ok{color:var(--malachite)}
+  
+  /* ── dashboard stats ── */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .stat{background:var(--void-2);border:1px solid var(--line);padding:16px 20px}
+  .stat .val{font-family:var(--font-display);font-size:36px;color:var(--ash);line-height:1;margin-bottom:4px}
+  .stat .lab{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  
+  .demo-banner {
+      background: var(--cinnabar);
+      color: var(--void);
+      text-align: center;
+      padding: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      font-weight: bold;
+  }
+</style>
+</head>
+<body>
+<div class="demo-banner">PORTFOLIO DEMONSTRATION MODE — API REQUESTS ARE SIMULATED</div>
+<div class="dither"></div>
+
+<header>
+  <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+    <rect width="100" height="100" fill="#0a0a0c"/>
+    <g stroke="#9f50e6" stroke-width="3" fill="none"><rect x="26" y="26" width="48" height="48"/></g>
+    <circle cx="50" cy="50" r="11" fill="#ff6a1a"/>
+  </svg>
+  <div class="brand">
+    <h1 class="title">Command Center</h1>
+    <div class="eyebrow">DAI Omni-Gateway</div>
+  </div>
+  <span class="dot" id="health" title="API Status"></span>
+  <span class="links">
+    <a href="#" onclick="alert('Library view is disabled in this demo.')">Library ↗</a>
+    <a href="docs.html">Docs ↗</a>
+  </span>
+</header>
+
+<main>
+  <div class="grid">
+    <!-- Left Column -->
+    <div class="col">
+      <div class="panel">
+        <h2>System Status</h2>
+        <div class="stats" id="stats">
+          <div class="stat"><div class="val">8,241</div><div class="lab">Total Assets</div></div>
+          <div class="stat"><div class="val">14,930</div><div class="lab">Embeddings</div></div>
+        </div>
+      </div>
+      
+      <div class="panel" style="margin-top:20px">
+        <h2>Tag Arsenal</h2>
+        <div class="fgroup">
+          <label>Add Global Tag</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="new-tag" placeholder="e.g. brutalism, ref" onkeydown="if(event.key==='Enter')addTag()">
+            <button class="ghost" style="width:auto" onclick="addTag()">Add</button>
+          </div>
+        </div>
+        <div class="tag-box" id="tag-list"></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:10px;font-family:var(--font-mono)">
+          * Active tags are automatically injected into all Scrape Engines. Right-click to delete.
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="col">
+      <div class="panel">
+        <h2>Omni-Scrape Engines</h2>
+        
+        <div class="fgroup" style="margin-bottom:0">
+          <label>Search Query</label>
+          <input type="text" id="query" placeholder="Enter target concept or keyword...">
+        </div>
+        
+        <div class="macro-grid">
+          <button class="engine-btn" onclick="triggerMacro('text')" id="btn-text">
+            <span class="icon">🔮</span>
+            <div class="name">Omni-Scrape Research</div>
+            <div class="desc">Hits Wikipedia, arXiv, HackerNews.</div>
+          </button>
+          
+          <button class="engine-btn" onclick="triggerMacro('image')" id="btn-image">
+            <span class="icon">👁️</span>
+            <div class="name">Omni-Scrape Image</div>
+            <div class="desc">Hits Pixabay, Unsplash, Pexels.</div>
+          </button>
+          
+          <button class="engine-btn" onclick="triggerMacro('video')" id="btn-video">
+            <span class="icon">🎞️</span>
+            <div class="name">Omni-Scrape Video</div>
+            <div class="desc">Hits Pixabay & Pexels.</div>
+          </button>
+        </div>
+        
+        <div class="discord-engine">
+          <div class="info">
+            <div class="name">⚡ Omni-Scrape Discord</div>
+            <div class="desc">Autonomous AI filtering script. Runs locally via Node.js.</div>
+          </div>
+          <button onclick="logMsg('Simulating status check... The Discord scraper ran 24 hours ago. Found 14 high-value threads. Saved to vault.')">Status Check</button>
+        </div>
+
+        <div class="log" id="log">Initializing DAI Omni-Gateway [DEMO MODE]...
+Ready. Connected to simulated backend.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const SOURCES = {
+  text: ["wikipedia", "arxiv", "hackernews"],
+  image: ["pixabay", "unsplash", "pexels"],
+  video: ["pixabay", "pexels"]
+};
+
+// --- Tags Manager ---
+let dummyTags = [
+  {name: "design-system", active: true},
+  {name: "ideology", active: false},
+  {name: "reference", active: true}
+];
+
+function renderTags() {
+  const box = document.getElementById("tag-list");
+  box.innerHTML = "";
+  
+  dummyTags.forEach(t => {
+    const chip = document.createElement("span");
+    chip.className = "tag" + (t.active ? " on" : "");
+    chip.textContent = t.name;
+    chip.onclick = () => { t.active = !t.active; renderTags(); };
+    chip.oncontextmenu = (e) => { e.preventDefault(); dummyTags = dummyTags.filter(x => x.name !== t.name); renderTags(); }
+    box.appendChild(chip);
+  });
+}
+
+function addTag() {
+  const input = document.getElementById("new-tag");
+  const val = input.value.trim().toLowerCase();
+  if(!val) return;
+  if(!dummyTags.find(x => x.name === val)) {
+    dummyTags.push({name: val, active: true});
+  }
+  input.value = "";
+  renderTags();
+}
+
+// --- Logs & Stats ---
+const logEl = document.getElementById("log");
+function logMsg(msg, cls=""){
+  const d = new Date().toLocaleTimeString();
+  logEl.innerHTML += `\n<span class="${cls}">[${d}] ${msg}</span>`;
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// --- Macro Engines ---
+async function triggerMacro(engineType) {
+  const query = document.getElementById("query").value.trim();
+  if(!query) {
+    alert("Please enter a search query.");
+    return;
+  }
+  
+  const sourcesToHit = SOURCES[engineType];
+  const tags = dummyTags.filter(x => x.active).map(x => x.name);
+  
+  // Disable buttons
+  document.getElementById("btn-text").disabled = true;
+  document.getElementById("btn-image").disabled = true;
+  document.getElementById("btn-video").disabled = true;
+  
+  logMsg(`\n--- STARTING MACRO ENGINE: ${engineType.toUpperCase()} ---`);
+  logMsg(`Query: "${query}" | Tags: [${tags.join(", ")}]`);
+  
+  for(const src of sourcesToHit) {
+    logMsg(`\n> Connecting to ${src}...`);
+    await sleep(800 + Math.random() * 1000); // Simulate network
+    
+    // Simulate API response
+    const collected = Math.floor(Math.random() * 15) + 5;
+    const ingested = collected - Math.floor(Math.random() * 3);
+    const embedded = ingested;
+    
+    logMsg(`Success (${src}): Collected ${collected}, Ingested ${ingested}, Embedded ${embedded}`, "ok");
+  }
+  
+  logMsg(`\n--- MACRO ENGINE COMPLETE ---`);
+  
+  // Increment dummy stats slightly
+  const val1 = document.querySelector(".stats .stat:first-child .val");
+  const val2 = document.querySelector(".stats .stat:nth-child(2) .val");
+  val1.textContent = (parseInt(val1.textContent.replace(/,/g, "")) + 12).toLocaleString();
+  val2.textContent = (parseInt(val2.textContent.replace(/,/g, "")) + 12).toLocaleString();
+  
+  // Enable buttons
+  document.getElementById("btn-text").disabled = false;
+  document.getElementById("btn-image").disabled = false;
+  document.getElementById("btn-video").disabled = false;
+}
+
+// Init
+renderTags();
+</script>
+</body>
+</html>

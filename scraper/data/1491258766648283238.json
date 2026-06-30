@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "channelName": "Unknown_Channel",
+    "serverName": "Unknown_Server"
+  },
+  "data": [
+    {
+      "isThread": false,
+      "title": "Chat History",
+      "messages": [
+        {
+          "author": "Gille",
+          "content": "heyo",
+          "timestamp": "2026-06-30T04:50:00.340Z"
+        },
+        {
+          "author": "GENTLEMAN 24/7 🇵🇰",
+          "content": "@Kainan  hey buddy",
+          "timestamp": "2026-06-30T06:17:21.713Z"
+        },
+        {
+          "author": "Tony",
+          "content": "Hi, I want to draw your attention to my pr, that restores the folder picker for the session on a desktop app: https://github.com/NousResearch/hermes-agent/pull/53057#issuecomment-4825376696",
+          "timestamp": "2026-06-30T07:41:35.180Z"
+        },
+        {
+          "author": "loongfay",
+          "content": "hi, @teknium , https://github.com/NousResearch/hermes-agent/pull/47303",
+          "timestamp": "2026-06-30T07:55:37.875Z"
+        },
+        {
+          "author": "@Gille",
+          "content": "heyo",
+          "timestamp": "2026-06-30T08:30:35.878Z"
+        },
+        {
+          "author": "Flownium",
+          "content": "heyo",
+          "timestamp": "2026-06-30T08:30:38.425Z"
+        },
+        {
+          "author": "Flownium",
+          "content": "https://github.com/NousResearch/hermes-agent/pull/55508",
+          "timestamp": "2026-06-30T08:30:40.454Z"
+        },
+        {
+          "author": "Unknown",
+          "content": "https://github.com/NousResearch/hermes-agent/pull/55502",
+          "timestamp": "2026-06-30T08:30:46.773Z"
+        },
+        {
+          "author": "Unknown",
+          "content": "https://github.com/NousResearch/hermes-agent/pull/55496",
+          "timestamp": "2026-06-30T08:30:54.301Z"
+        },
+        {
+          "author": "Neco",
+          "content": "https://github.com/NousResearch/hermes-agent/pull/55556 This prevents Hermes credentials from being inherited by LSP auto-install subprocesses.\n\nagent/lsp/install.py can auto-install language servers with npm install, go install, or pip install. Those subprocesses previously inherited the parent Hermes environment by default, and the Go path explicitly copied os.environ. That can expose provider keys, GitHub tokens, bot tokens, dashboard session tokens, and other Hermes credentials to package-manager subprocesses and install-time scripts.",
+          "timestamp": "2026-06-30T10:15:21.638Z"
+        }
+      ]
+    }
+  ]
+}

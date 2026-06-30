@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAI — 2nd Brain Data Gateway · Project Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:ital,wght@0,400;0,600&family=Lora:ital,wght@0,400;0,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #0a0a0c;
+    --void-2: #08070a;
+    --panel: #0c0b0f;
+    --line: #1c1c20;
+    --ash: #ece8df;
+    --muted: #7d7a86;
+    --lapis: #9f50e6;
+    --malachite: #00d130;
+    --ember: #ff6a1a;
+    --amber: #e5b83b;
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --font-body: 'Lora', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--void);
+    color: var(--ash);
+    font: 16px/1.6 var(--font-body);
+    line-height: 1.7;
+  }
+  a { color: var(--lapis); text-decoration: none; }
+  a:hover { color: var(--ember); }
+
+  header {
+    padding: 60px 40px;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: 48px;
+    margin: 0 0 12px;
+    color: var(--lapis);
+    letter-spacing: -0.02em;
+  }
+  .tagline {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px;
+  }
+
+  .hero {
+    margin-bottom: 60px;
+    padding: 40px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+  .hero p {
+    font-size: 18px;
+    margin: 0 0 20px;
+  }
+  .hero strong { color: var(--lapis); }
+
+  section {
+    margin-bottom: 50px;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-size: 36px;
+    margin: 0 0 24px;
+    color: var(--ash);
+    letter-spacing: -0.01em;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    margin: 30px 0 16px;
+    color: var(--ash);
+  }
+
+  .screenshot-placeholder {
+    background: var(--void-2);
+    border: 2px dashed var(--line);
+    aspect-ratio: 16/10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 30px 0;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .screenshot-placeholder img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border: 1px solid var(--line);
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin: 30px 0;
+  }
+  .feature-card {
+    background: var(--panel);
+    border: 1px solid var(--hair);
+    padding: 24px;
+  }
+  .feature-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+  .feature-card h4 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    margin: 0 0 12px;
+    color: var(--lapis);
+  }
+  .feature-card p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .source-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .source-item {
+    background: var(--void-2);
+    border: 1px solid var(--line);
+    padding: 12px 16px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .source-item .label {
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: block;
+    font-size: 11px;
+    margin-bottom: 6px;
+  }
+  .source-item .name {
+    color: var(--ash);
+    font-weight: 600;
+  }
+
+  .code-block {
+    background: var(--void-2);
+    border-left: 3px solid var(--lapis);
+    padding: 16px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    overflow-x: auto;
+    margin: 20px 0;
+    color: var(--muted);
+  }
+
+  footer {
+    padding: 40px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 768px) {
+    header { padding: 40px 20px; }
+    h1 { font-size: 36px; }
+    main { padding: 20px; }
+    h2 { font-size: 28px; }
+    .hero { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>DAI</h1>
+  <p class="tagline">2nd Brain Data Gateway</p>
+</header>
+
+<main>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <p><strong>A personal knowledge and asset backbone.</strong> DAI aggregates text, images, and videos from 9 open-web knowledge sources (Wikipedia, arXiv, HuggingFace, Hacker News, Project Gutenberg, RSS feeds, Wikidata, Open Library, Stack Exchange) plus stock image/video libraries, stores everything in a searchable semantic index, and exposes both text and visual search APIs for your own workflows.</p>
+  <p>Think: <em>search by meaning</em> ("What's the relationship between alchemy and chemistry?"), not keywords. Every asset embeds down to dense vectors — text via MiniLM, images via CLIP — so your searches match *intent* rather than exact tag matches.</p>
+</section>
+
+<!-- ===== OVERVIEW ===== -->
+<section>
+  <h2>What Can You Do With It?</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <h4>Semantic Search</h4>
+      <p>Find assets by meaning. "ocean waves at sunset" returns relevant videos and photos automatically ranked by relevance — no manual tagging needed.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🖼️</div>
+      <h4>Visual Similarity</h4>
+      <p>Search images by pixels, not labels. Click "find similar" on any image to get visually aligned results across your entire library.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📚</div>
+      <h4>Knowledge Ingest</h4>
+      <p>Pull from 9 knowledge sources on-demand: Wikipedia topics, arXiv papers, HuggingFace datasets, Hacker News discussions, books, RSS feeds, and more.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📹</div>
+      <h4>Image & Video Gallery</h4>
+      <p>Browse, filter, and rate assets. Tag them, delete stale content, and auto-cleanup based on age and rating.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h4>REST API</h4>
+      <p>Embed search into your own apps. Query by text or image, filter by source/type/rating, get ranked results in JSON.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🧠</div>
+      <h4>MCP Integration</h4>
+      <p>Wire DAI into Claude and other LLMs via Model Context Protocol. Search your vault directly from conversations.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DASHBOARD SCREENSHOT ===== -->
+<section>
+  <h2>Dashboard: Ingest & Explore</h2>
+  <p>The dashboard is your control center. Ingest knowledge from any of the 9 sources, pull images/videos from stock libraries, search semantically, and manage assets with quality ratings.</p>
+  <div class="screenshot-placeholder">
+    [Screenshot: DAI Dashboard — Calcination (ingest knowledge), Fermentation (images), Sublimation (videos), Distillation (semantic search), The Archive (browse), Putrefactio (maintenance)]
+  </div>
+  <h3>Sections</h3>
+  <p><strong>Calcination (Knowledge Ingest):</strong> Wikipedia, arXiv, HuggingFace datasets, Hacker News, Project Gutenberg, RSS, Wikidata, Open Library, Stack Exchange. Enter a query and count — the system fetches and embeds the results.</p>
+  <p><strong>Fermentation (Images):</strong> Pull from Pixabay, Unsplash, Pexels, Flickr, or HuggingFace datasets. Specify a query (e.g., "minimalist poster", "huggan/anime-faces") and batch-download.</p>
+  <p><strong>Sublimation (Videos):</strong> Same for video — Pixabay and Pexels stock footage.</p>
+  <p><strong>Distillation (Semantic Search):</strong> Search all 81+ assets by meaning. "bauhaus design principles" will return relevant papers, images, and reference materials ranked by relevance.</p>
+  <p><strong>The Archive (Browse):</strong> Paginated list of all assets. Filter by type (knowledge/image/video), source, or rating. Click an asset to expand details (author, URL, dimensions, tags, full embeddings metadata).</p>
+  <p><strong>Putrefactio (Maintenance):</strong> Auto-cleanup for stale assets. Preview retention rules, dry-run, or execute permanent deletion of old Pointless-rated items and downgrade of old Bad items to Pointless.</p>
+</section>
+
+<!-- ===== LIBRARY SCREENSHOT ===== -->
+<section>
+  <h2>Library: Visual Gallery & CLIP Search</h2>
+  <p>The Library is a richer, gallery-focused view of your assets. Optimized for visual browsing and image-based search (CLIP visual embeddings).</p>
+  <div class="screenshot-placeholder">
+    [Screenshot: DAI Library — image grid with badges (source, rating), thumbnails, tags, quality controls, visual similarity buttons, CLIP search mode toggle]
+  </div>
+  <h3>Features</h3>
+  <p><strong>Faceted Browsing:</strong> Filter by Type (images/videos/knowledge), Source (Pixabay, arXiv, etc.), Rating (Good/Usable/Bad/Pointless), and Tags. Multiple filters apply as AND (all must match).</p>
+  <p><strong>Dual Search Modes:</strong></p>
+  <ul>
+    <li><strong>Text Search (MiniLM):</strong> Search by meaning — "What does minimalism in design mean?" surfaces relevant papers, images, and concepts.</li>
+    <li><strong>Visual Search (CLIP):</strong> Search images by pixels. "Upload or describe a photo" and get visually similar images ranked by CLIP score.</li>
+  </ul>
+  <p><strong>Visual Similarity:</strong> Hover over any image and click "similar" to find visually aligned assets in your vault — great for design inspiration workflows.</p>
+  <p><strong>Quality Rating:</strong> Rate each asset Good/Usable/Bad/Pointless. Ratings drive retention policies and sorting.</p>
+</section>
+
+<!-- ===== DATA SOURCES ===== -->
+<section>
+  <h2>Data Sources (9 Knowledge + 5 Image + 2 Video)</h2>
+
+  <h3>Knowledge (Semantic Text Search)</h3>
+  <div class="source-list">
+    <div class="source-item"><span class="label">Wiki</span><span class="name">Wikipedia</span></div>
+    <div class="source-item"><span class="label">Papers</span><span class="name">arXiv</span></div>
+    <div class="source-item"><span class="label">Datasets</span><span class="name">HuggingFace</span></div>
+    <div class="source-item"><span class="label">Tech News</span><span class="name">Hacker News</span></div>
+    <div class="source-item"><span class="label">Books</span><span class="name">Project Gutenberg</span></div>
+    <div class="source-item"><span class="label">Feeds</span><span class="name">RSS / Atom</span></div>
+    <div class="source-item"><span class="label">Entities</span><span class="name">Wikidata</span></div>
+    <div class="source-item"><span class="label">Catalog</span><span class="name">Open Library</span></div>
+    <div class="source-item"><span class="label">Q&A</span><span class="name">Stack Exchange</span></div>
+  </div>
+  <p><em>All keyless (no API tokens required).</em></p>
+
+  <h3>Images (Visual + CLIP Search)</h3>
+  <div class="source-list">
+    <div class="source-item"><span class="label">Stock</span><span class="name">Pixabay</span></div>
+    <div class="source-item"><span class="label">Stock</span><span class="name">Unsplash</span></div>
+    <div class="source-item"><span class="label">Stock</span><span class="name">Pexels</span></div>
+    <div class="source-item"><span class="label">CC</span><span class="name">Flickr</span></div>
+    <div class="source-item"><span class="label">Datasets</span><span class="name">HuggingFace</span></div>
+  </div>
+  <p><em>Pixabay included; Unsplash/Pexels/Flickr require API keys (add to .env). HuggingFace datasets keyless — search for "huggan/anime-faces" or "cifar10" to grab image rows.</em></p>
+
+  <h3>Videos (CLIP-searchable first frames)</h3>
+  <div class="source-list">
+    <div class="source-item"><span class="label">Stock</span><span class="name">Pixabay</span></div>
+    <div class="source-item"><span class="label">Stock</span><span class="name">Pexels</span></div>
+  </div>
+</section>
+
+<!-- ===== TECH STACK ===== -->
+<section>
+  <h2>Technical Details</h2>
+  <p><strong>Backend:</strong> Python + SQLite. REST API serves JSON at `/api/v1/*`. MCP server auto-discovers for Claude/LLM integration.</p>
+  <p><strong>Embeddings:</strong></p>
+  <ul>
+    <li><strong>Text (Knowledge + Tags):</strong> <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2" target="_blank">sentence-transformers MiniLM-L6-v2</a> — 384-dim vectors. Fast, good semantic recall.</li>
+    <li><strong>Images:</strong> <a href="https://github.com/openai/CLIP" target="_blank">OpenAI CLIP (clip-ViT-B-32)</a> — 512-dim visual embeddings. Trained on images + alt-text.</li>
+  </ul>
+  <p><strong>Search:</strong> Cosine similarity on dense vectors. No full-text search needed — semantic matching finds intent-aligned results.</p>
+  <p><strong>Database Schema:</strong> Single `assets` table with columns for id, path, type, tags (JSON), source, rating, embeddings (JSON), image_embeddings (JSON), metadata (JSON), created_at.</p>
+  <p><strong>Important:</strong> Must run on <strong>64-bit Python</strong> (sentence-transformers requires PyTorch). The default `python` on many systems is 32-bit — use the explicit full path: <code>C:\Users\[username]\AppData\Local\Programs\Python\Python311\python.exe</code> (on Windows) or equivalent for your OS.</p>
+</section>
+
+<!-- ===== API ===== -->
+<section>
+  <h2>REST API Endpoints</h2>
+  <p>All endpoints return JSON. Base: <code>http://127.0.0.1:8077/api/v1</code></p>
+
+  <h3>Search</h3>
+  <div class="code-block">GET /search?q=&lt;query&gt;&amp;top_k=10<br>GET /visual?q=&lt;query&gt;&amp;top_k=10   # CLIP image search<br>GET /visual/similar/&lt;asset-id&gt;?top_k=24</div>
+
+  <h3>Assets</h3>
+  <div class="code-block">GET /assets?type=image&amp;offset=0&amp;limit=20<br>GET /assets/&lt;id&gt;<br>PUT /assets/&lt;id&gt;/quality {rating: "Good"}<br>DELETE /assets/&lt;id&gt;</div>
+
+  <h3>Ingest</h3>
+  <div class="code-block">POST /ingest {source: "wikipedia", query: "alchemy", count: 5}<br>POST /ingest/images {source: "pixabay", query: "minimal poster", count: 10}<br>POST /ingest/videos {source: "pixabay", query: "ocean waves", count: 5}</div>
+
+  <h3>Admin</h3>
+  <div class="code-block">GET /stats   # total assets, rating dist, system usage<br>GET /retention?schedule=30d<br>POST /cleanup {dry_run: true|false}</div>
+
+  <p><strong>Swagger docs:</strong> <code>http://127.0.0.1:8077/docs</code></p>
+</section>
+
+<!-- ===== USE CASES ===== -->
+<section>
+  <h2>Real-World Use Cases</h2>
+  <ul>
+    <li><strong>Design Inspiration Library:</strong> Ingest Bauhaus papers + pull Pixabay design screenshots. Search "minimalist poster" and get ranked papers + visual refs in one query.</li>
+    <li><strong>Research Notebook:</strong> Pull relevant arXiv papers on your topic, tag them, rate quality. Search by topic later ("What's the latest on diffusion models?") — your vault surfaces the papers YOU stored, not random web results.</li>
+    <li><strong>Creative Asset Management:</strong> Upload local images, pull stock photos, organize by rating. Use visual similarity to find on-brand alternatives when a photo is deleted.</li>
+    <li><strong>AI-Powered Chatbot Context:</strong> Wire DAI into Claude or another LLM via MCP. When a user asks a question, search your vault for relevant papers/images first, then pass those to the LLM for grounded answers.</li>
+    <li><strong>Moodboard Builder:</strong> Search by mood/aesthetic ("cyberpunk neon"). CLIP's visual embeddings surface images that match *vibe*, not just keywords.</li>
+  </ul>
+</section>
+
+<!-- ===== DEPLOYMENT ===== -->
+<section>
+  <h2>Getting Started</h2>
+  <h3>Requirements</h3>
+  <ul>
+    <li>Python 3.11+ (64-bit)</li>
+    <li>SQLite (built-in to Python)</li>
+    <li>~1.5 GB disk for models (MiniLM + CLIP, cached on first run)</li>
+    <li>Optional: API keys for Unsplash, Pexels, Flickr, Pixabay</li>
+  </ul>
+
+  <h3>Installation</h3>
+  <div class="code-block">cd /path/to/vault-api<br>pip install -r requirements.txt<br>python rest_api.py</div>
+  <p>Server starts on <code>http://127.0.0.1:8077</code>. Open <code>/dashboard</code> or <code>/library</code> in your browser.</p>
+
+  <h3>Configuration</h3>
+  <p>Create <code>.env</code> in the project root:</p>
+  <div class="code-block">PIXABAY_KEY=your_key_here<br>UNSPLASH_KEY=your_key_here<br>PEXELS_KEY=your_key_here<br>FLICKR_KEY=your_key_here</div>
+
+  <h3>Ingest Data</h3>
+  <p>Via dashboard: Use the UI to pull knowledge/images/videos on-demand.</p>
+  <p>Via API: <code>POST /api/v1/ingest {source: "wikipedia", query: "design systems", count: 10}</code></p>
+</section>
+
+<!-- ===== LIMITATIONS & FUTURE ===== -->
+<section>
+  <h2>Current Limitations & Future Work</h2>
+  <ul>
+    <li><strong>No real-time sync:</strong> Once assets are in the vault, updates to the source (e.g., an arXiv paper is retracted) aren't reflected — you'd need to manually delete and re-ingest.</li>
+    <li><strong>Embeddings are static:</strong> If you change a tag, the embeddings don't auto-recompute. Reindexing is manual via API or CLI.</li>
+    <li><strong>No collaborative features:</strong> Single-user personal vault. No multi-user sharing or access control yet.</li>
+    <li><strong>CLIP unavailable on 32-bit Python:</strong> Vision search requires 64-bit (PyTorch dependency).</li>
+    <li><strong>Missing image source keys:</strong> Unsplash/Pexels/Flickr sources disabled until API keys are provided.</li>
+  </ul>
+  <p><strong>Future:</strong> Real-time source monitoring, collaborative tagging, automatic re-embedding on updates, multi-vault federation, export to Obsidian/Notion.</p>
+</section>
+
+</main>
+
+<footer>
+  <p>DAI — 2nd Brain Data Gateway. Personal knowledge backbone for semantic search across text, images, and video.</p>
+  <p>Built with: Python, SQLite, sentence-transformers, CLIP, FastAPI, MCP.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAI Omni-Gateway — Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600&family=Lora:ital,wght@0,400;0,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0a0a0c; --void-2:#08070a; --panel:#0c0b0f; --line:#1c1c20; --hair:#121212;
+    --ash:#ece8df; --muted:#7d7a86;
+    --lapis:#9f50e6; --malachite:#00d130; --cinnabar:#ef4444; --moonstone:#c3dff5;
+    --ember:#ff6a1a; --ember-2:#ff8a4d; --amber:#e5b83b; --ferm:#2fd06a;
+    --font-display:'Instrument Serif',Georgia,serif;
+    --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+    --font-body:'Lora',Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--void);color:var(--ash);font:15px/1.7 var(--font-body);}
+  a{color:var(--lapis);text-decoration:none} a:hover{color:var(--ember-2)}
+  .dither{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.06;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");}
+  
+  header{padding:18px 28px;border-bottom:1px solid var(--hair);display:flex;align-items:center;gap:16px}
+  header svg.mark{width:34px;height:34px;flex:none}
+  header .brand h1{font-family:var(--font-display);font-size:30px;line-height:1;margin:0;color:var(--lapis);letter-spacing:.01em}
+  header .brand .eyebrow{font-family:var(--font-mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+  header .links{display:flex;gap:18px;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-left:auto}
+
+  main{max-width:800px;margin:40px auto;padding:0 28px;}
+  h2{font-family:var(--font-display);font-size:36px;color:var(--ember);font-weight:normal;margin:40px 0 20px;}
+  h3{font-family:var(--font-mono);font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--moonstone);margin:30px 0 10px;}
+  p{margin-bottom:20px; color:var(--ash);}
+  ul{padding-left:20px; margin-bottom:20px; color:var(--ash);}
+  li{margin-bottom:10px;}
+  
+  .architecture-block {
+    background: var(--void-2);
+    border: 1px solid var(--line);
+    padding: 24px;
+    margin: 30px 0;
+  }
+  .architecture-block pre {
+    font-family: var(--font-mono);
+    color: var(--lapis);
+    font-size: 13px;
+    margin: 0;
+  }
+  
+  code {
+    font-family: var(--font-mono);
+    background: var(--panel);
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ember-2);
+  }
+</style>
+</head>
+<body>
+<div class="dither"></div>
+<header>
+  <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+    <rect width="100" height="100" fill="#0a0a0c"/>
+    <g stroke="#9f50e6" stroke-width="3" fill="none"><rect x="26" y="26" width="48" height="48"/></g>
+    <circle cx="50" cy="50" r="11" fill="#ff6a1a"/>
+  </svg>
+  <div class="brand">
+    <h1>DAI Omni-Gateway</h1>
+    <div class="eyebrow">Documentation & Architecture</div>
+  </div>
+  <span class="links">
+    <a href="index.html">Dashboard Demo ↗</a>
+  </span>
+</header>
+
+<main>
+  <h2>System Overview</h2>
+  <p>The <strong>DAI Omni-Gateway</strong> is the central nervous system of the 2nd Brain architecture. It acts as an intelligent ingestion bridge, pulling vast amounts of unstructured data from the open web and Discord ecosystems, distilling it, and storing it into a local semantic vector database.</p>
+
+  <p>This system replaces isolated scripts by uniting the <code>Omni-Scraper</code> (Node.js/Puppeteer) with the <code>Data Asset Index</code> (Python/SQLite).</p>
+
+  <div class="architecture-block">
+    <pre>
+[ Discord Omni-Scraper ]     [ Wikipedia, HF, RSS ]
+           |                           |
+    (AI Relevancy Filter)              |
+           |                           |
+           v                           v
+  +---------------------------------------------+
+  |             DAI Omni-Gateway                |
+  |   (FastAPI, SQLite, 384-dim Embeddings)     |
+  +---------------------------------------------+
+           |                   |
+    [ Semantic Search ]  [ Local Obsidian Vault ]
+    </pre>
+  </div>
+
+  <h2>Core Components</h2>
+  
+  <h3>1. Omni-Scraper (Node.js)</h3>
+  <p>An autonomous Chromium instance utilizing Puppeteer to navigate Discord forums and threads. By bypassing standard API limitations, it acts as a human agent, reading through specific channels, identifying high-engagement posts, and extracting ideologies, prompts, and workflows.</p>
+  <ul>
+    <li><strong>AI Relevancy Filter:</strong> Before data is saved, the content is analyzed by an onboard LLM (Gemini). If the data is classified as 'garbage' or 'pointless chatter', it is discarded. Only high-value data passes the filter.</li>
+    <li><strong>Memory Registry:</strong> Prevents duplicate fetching by logging thread IDs, allowing the script to run bi-weekly autonomously without polluting the local database.</li>
+  </ul>
+
+  <h3>2. Data Asset Index (Python)</h3>
+  <p>The centralized Vault API. It receives HTTP <code>POST</code> requests from the Omni-Scraper (and other collectors), generates vector embeddings using a local <code>sentence-transformers</code> model, and writes the asset to a unified SQLite catalog.</p>
+  <ul>
+    <li><strong>Multi-Source:</strong> Handles data from Discord, Wikipedia, arXiv, Hacker News, Hugging Face, and Project Gutenberg.</li>
+    <li><strong>Visual Search:</strong> For image assets (Pixabay, Unsplash), it utilizes CLIP embeddings to allow for pixel-based semantic search.</li>
+    <li><strong>Dashboard UI:</strong> A local HTML front-end (showcased in the demo) to query and manage the 2nd Brain manually.</li>
+  </ul>
+
+  <h2>Data Flow (The Bridge)</h2>
+  <p>When the scheduled Omni-Scraper discovers a new, valid thread on Discord, it executes the following payload to the Data Asset Index REST API:</p>
+  
+  <div class="architecture-block">
+    <pre>
+POST /api/v1/assets
+{
+  "asset_id": "discord-17182239401",
+  "path": "F:/Coding/2nd Brain/vault/discord-thread.md",
+  "asset_type": "text",
+  "tags": ["discord", "ideology", "automation"],
+  "source": "discord",
+  "rating": "Good",
+  "metadata": {
+    "title": "Scaling AI Workflows",
+    "server": "Midjourney",
+    "channel": "prompt-chat"
+  }
+}
+    </pre>
+  </div>
+  <p>The Python backend instantly registers the asset, computes the text vector, and makes it available to the entire suite of local AI systems (Claude, Hermes, OpenClaw) via MCP integration.</p>
+
+</main>
+</body>
+</html>

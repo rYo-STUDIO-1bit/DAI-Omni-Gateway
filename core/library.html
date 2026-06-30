@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library — 2nd Brain Data Gateway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600&family=Lora:ital,wght@0,400;0,500&display=swap" rel="stylesheet">
+<style>
+  /* ===== rYo_STUDIO design system — cyber-alchemical brutalist ===== */
+  :root{
+    --void:#0a0a0c; --void-2:#08070a; --panel:#0c0b0f; --line:#1c1c20; --hair:#121212;
+    --ash:#ece8df; --muted:#7d7a86;
+    --lapis:#9f50e6; --malachite:#00d130; --cinnabar:#ef4444; --moonstone:#c3dff5;
+    --ember:#ff6a1a; --ember-2:#ff8a4d; --amber:#e5b83b; --ferm:#2fd06a;
+    --font-display:'Instrument Serif',Georgia,serif;
+    --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+    --font-body:'Lora',Georgia,serif;
+    --ease:cubic-bezier(.2,0,0,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--void);color:var(--ash);
+    font:15px/1.55 var(--font-body);}
+  a{color:var(--lapis);text-decoration:none} a:hover{color:var(--ember-2)}
+  .dither{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.06;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");}
+  .eyebrow{font-family:var(--font-mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+
+  /* ── header ── */
+  header{padding:18px 28px;border-bottom:1px solid var(--hair);display:flex;align-items:center;gap:16px;
+    position:sticky;top:0;background:var(--void);z-index:10}
+  header svg.mark{width:34px;height:34px;flex:none}
+  header .brand h1{font-family:var(--font-display);font-size:30px;line-height:1;margin:0;color:var(--lapis);letter-spacing:.01em}
+  header .brand .eyebrow{margin-top:3px}
+  header .dot{width:9px;height:9px;background:var(--ember);box-shadow:0 0 12px var(--ember)}
+  header .dot.off{background:var(--cinnabar);box-shadow:0 0 12px var(--cinnabar)}
+  header .links{display:flex;gap:18px;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-left:auto}
+
+  /* ── layout ── */
+  main{max-width:1280px;margin:0 auto;padding:24px 28px 80px}
+
+  /* ── search toolbar ── */
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
+  input,button,select{font-family:var(--font-mono);font-size:13px;border-radius:0}
+  input,select{background:var(--void-2);color:var(--ash);padding:14px 18px;border:1px solid var(--line)}
+  #q{flex:1;min-width:300px;font-size:15px} input:focus,select:focus{outline:none;border-color:var(--lapis)}
+  button{background:var(--ember);color:var(--void);font-weight:600;border:none;
+    padding:14px 24px;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;
+    transition:filter var(--ease) 160ms}
+  button:hover{filter:brightness(1.12)}
+  button.ghost{background:transparent;color:var(--ash);border:1px solid var(--line)}
+  button.ghost:hover{border-color:var(--lapis);filter:none}
+  button.ghost.on{background:#2a1550;border-color:var(--lapis);color:var(--moonstone)}
+  button.danger{background:transparent;color:var(--cinnabar);border:1px solid #3a2020}
+  button.danger:hover{background:var(--cinnabar);color:var(--void)}
+
+  /* ── facets ── */
+  .filters{display:flex;flex-wrap:wrap;gap:24px;margin-bottom:12px;padding:16px;background:var(--void-2);border:1px solid var(--line)}
+  .fgroup{min-width:0}
+  .fgroup .lab{font-family:var(--font-mono);font-size:10px;letter-spacing:.15em;
+    text-transform:uppercase;color:var(--moonstone);margin-bottom:10px}
+  .chips{display:flex;gap:5px;flex-wrap:wrap}
+  .chip{font-family:var(--font-mono);font-size:11px;background:var(--void-2);
+    border:1px solid var(--line);color:var(--ash);padding:3px 10px;cursor:pointer;
+    user-select:none;letter-spacing:.04em;transition:border-color 120ms}
+  .chip:hover{border-color:var(--lapis)}
+  .chip.on{background:#1e0d38;border-color:var(--lapis);color:var(--moonstone)}
+  .chip .ct{color:var(--muted);font-size:10px;margin-left:5px}
+  .chip.on .ct{color:#a0c4f8}
+  .tagcloud{max-height:88px;overflow:auto;padding:2px}
+  .tagcloud.expanded{max-height:none}
+
+  /* ── meta bar ── */
+  .meta{display:flex;align-items:center;gap:14px;color:var(--muted);
+    font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;margin:10px 0 18px;flex-wrap:wrap}
+  .meta .clr{cursor:pointer;color:var(--lapis)} .meta .clr:hover{color:var(--ember-2)}
+  .meta .grow{flex:1}
+  .meta .warn{color:var(--amber)}
+
+  /* ── asset grid ── */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .item{background:var(--void-2);border:1px solid var(--line);display:flex;flex-direction:column;
+    transition:border-color 140ms, transform 140ms; border-radius: 4px; overflow: hidden}
+  .item:hover{border-color:var(--lapis); transform:translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.5)}
+  .thumb{aspect-ratio:1/1;background:var(--void-2);position:relative;overflow:hidden;cursor:pointer}
+  .thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block;
+    filter:contrast(1.04) saturate(0.95);transition:filter 160ms}
+  .thumb:hover img,.thumb:hover video{filter:contrast(1.08) saturate(1.05)}
+  .playbadge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    color:#fff;font-size:32px;text-shadow:0 1px 8px #000;pointer-events:none;opacity:.85}
+  .thumb.doc{display:flex;align-items:center;justify-content:center;cursor:default}
+  .thumb.doc .glyph{font-size:40px;opacity:.35}
+  .badge{position:absolute;top:7px;left:7px;background:#05040880;backdrop-filter:blur(4px);
+    color:var(--ash);font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;
+    padding:2px 7px;border:1px solid var(--hair)}
+  .badge.r{right:7px;left:auto}
+  /* alchemy transmutation ladder: Gold > Silver > Lead > Caput Mortuum */
+  .badge.Gut{color:var(--amber)} .badge.Brauchbar{color:var(--moonstone)}
+  .badge.Schlecht{color:var(--muted)} .badge.Sinnlos{color:var(--cinnabar)}
+
+  /* similar button (hover) */
+  .simbtn{position:absolute;bottom:7px;right:7px;background:#05040890;backdrop-filter:blur(4px);
+    color:var(--lapis);border:1px solid var(--lapis);font-family:var(--font-mono);font-size:10px;
+    letter-spacing:.06em;padding:2px 8px;cursor:pointer;opacity:0;transition:opacity .12s;
+    text-transform:uppercase}
+  .thumb:hover .simbtn{opacity:1}
+
+  /* card body */
+  .body{padding:14px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .title{font-size:15px;font-weight:600;word-break:break-word;line-height:1.4;
+    font-family:var(--font-body);color:var(--moonstone)}
+  .src{font-family:var(--font-mono);color:var(--muted);font-size:11px;
+    letter-spacing:.1em;text-transform:uppercase}
+  .ttags{display:flex;gap:4px;flex-wrap:wrap;margin-top:auto}
+  .tag{font-family:var(--font-mono);font-size:10px;color:var(--moonstone);
+    border:1px solid var(--line);padding:1px 6px;cursor:pointer;letter-spacing:.04em}
+  .tag:hover{border-color:var(--lapis)}
+  .more{font-family:var(--font-mono);color:var(--muted);font-size:10px;align-self:center}
+
+  /* rating + delete row */
+  .acts{display:flex;gap:4px;align-items:center;margin-top:8px;padding-top:8px;
+    border-top:1px solid var(--hair)}
+  .rate{width:24px;height:24px;padding:0;font-family:var(--font-mono);font-size:10px;
+    font-weight:600;background:var(--void-2);color:var(--muted);border:1px solid var(--line);
+    cursor:pointer;letter-spacing:0}
+  .rate:hover{filter:brightness(1.4)}
+  .rate.q-Gut.on{background:var(--amber);color:#1a1000;border-color:var(--amber)}
+  .rate.q-Brauchbar.on{background:var(--moonstone);color:#061522;border-color:var(--moonstone)}
+  .rate.q-Schlecht.on{background:var(--muted);color:#0a0a0c;border-color:var(--muted)}
+  .rate.q-Sinnlos.on{background:var(--cinnabar);color:#1a0404;border-color:var(--cinnabar)}
+  .del{margin-left:auto;background:transparent;color:var(--muted);
+    border:1px solid var(--line);font-family:var(--font-mono);font-size:11px;
+    padding:2px 8px;cursor:pointer}
+  .del:hover{color:var(--cinnabar);border-color:#3a2020}
+
+  .empty{font-family:var(--font-mono);color:var(--muted);text-align:center;
+    padding:60px 0;letter-spacing:.1em;font-size:12px}
+
+  /* ── lightbox ── */
+  #lb{position:fixed;inset:0;background:#000000e0;display:none;align-items:center;
+    justify-content:center;z-index:50;padding:24px}
+  #lb.show{display:flex}
+  #lb .box{max-width:90vw;max-height:90vh;display:flex;flex-direction:column;gap:10px}
+  #lb img{max-width:90vw;max-height:74vh;object-fit:contain;border:1px solid var(--line)}
+  #lb .cap{font-family:var(--font-mono);color:var(--ash);font-size:11px;
+    letter-spacing:.06em;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  #lb .cap .src{color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+  #lb .x{position:fixed;top:18px;right:22px;font-size:26px;color:var(--ash);
+    cursor:pointer;opacity:.7;font-family:var(--font-mono);line-height:1}
+  #lb .x:hover{opacity:1;color:var(--ember-2)}
+
+  /* ===== polish: micro-animations (cyber-alchemical) ===== */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 4px var(--ember)}50%{box-shadow:0 0 14px var(--ember),0 0 22px var(--ember)}}
+  @keyframes sheen{to{left:130%}}
+
+  header .dot{border-radius:50%;animation:pulse 2.4s var(--ease) infinite}
+  header .dot.off{animation:none}
+
+  /* grid items rise in, first row staggered */
+  .item{animation:fadeUp .42s var(--ease) both}
+  .item:nth-child(1){animation-delay:.02s} .item:nth-child(2){animation-delay:.06s}
+  .item:nth-child(3){animation-delay:.10s} .item:nth-child(4){animation-delay:.14s}
+  .item:nth-child(5){animation-delay:.18s} .item:nth-child(6){animation-delay:.22s}
+  .thumb img,.thumb video{transition:filter 160ms,transform 220ms var(--ease)}
+  .item:hover .thumb img,.item:hover .thumb video{transform:scale(1.04)}
+
+  /* ember sheen on primary search button */
+  button:not(.ghost){position:relative;overflow:hidden}
+  button:not(.ghost)::after{content:"";position:absolute;top:0;left:-130%;width:60%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg)}
+  button:not(.ghost):hover::after{animation:sheen .7s var(--ease)}
+  button:active{transform:translateY(1px)}
+  .chip:active{transform:translateY(1px)} .rate{transition:filter 120ms,transform 120ms var(--ease)}
+  .rate:hover{transform:translateY(-1px)}
+
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="dither"></div>
+
+<header>
+  <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+    <rect width="100" height="100" fill="#0a0a0c"/>
+    <g stroke="#9f50e6" stroke-width="3" fill="none"><rect x="26" y="26" width="48" height="48"/></g>
+    <circle cx="50" cy="50" r="11" fill="#ff6a1a"/>
+  </svg>
+  <div class="brand">
+    <h1>Library</h1>
+    <div class="eyebrow">Visual Archive · 2nd Brain Gateway</div>
+  </div>
+  <span class="dot" id="health" title="gateway status"></span>
+  <span class="links">
+    <a href="/dashboard">Dashboard ↗</a>
+    <a href="/docs">API ↗</a>
+  </span>
+</header>
+
+<main>
+  <!-- search -->
+  <div class="toolbar">
+    <input id="q" placeholder="search by meaning…  (text)" onkeydown="if(event.key==='Enter')runSearch()">
+    <button class="ghost" id="mode-text"   onclick="setMode('text')">Text</button>
+    <button class="ghost" id="mode-visual" onclick="setMode('visual')" title="CLIP: match image pixels">Visual</button>
+    <button onclick="runSearch()">Search</button>
+    <button class="ghost" id="clearSearch" onclick="clearSearch()" style="display:none">Clear</button>
+  </div>
+
+  <!-- facets -->
+  <div class="filters">
+    <div class="fgroup">
+      <div class="lab">Type</div>
+      <div class="chips" id="f-type"></div>
+    </div>
+    <div class="fgroup">
+      <div class="lab">Source</div>
+      <div class="chips" id="f-source"></div>
+    </div>
+    <div class="fgroup">
+      <div class="lab">Rating</div>
+      <div class="chips" id="f-rating"></div>
+    </div>
+  </div>
+  <div class="fgroup" style="margin-bottom:6px">
+    <div class="lab">Tags
+      <span id="tagtoggle" class="meta clr" style="display:inline;margin:0;font-size:10px" onclick="toggleTags()">show all</span>
+    </div>
+    <div class="chips tagcloud" id="f-tags"></div>
+  </div>
+
+  <!-- meta bar -->
+  <div class="meta">
+    <span id="count">…</span>
+    <span class="clr" id="clearAll" onclick="clearFilters()" style="display:none">reset filters</span>
+    <span class="grow"></span>
+    <span class="warn" id="retain"></span>
+    <button class="ghost danger" onclick="cleanup()" title="Downgrade stale Schlecht, purge stale Sinnlos">Cleanup…</button>
+  </div>
+
+  <!-- grid -->
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">No assets match.</div>
+</main>
+
+<!-- lightbox -->
+<div id="lb" onclick="if(event.target.id==='lb'||event.target.classList.contains('x'))closeLb()">
+  <span class="x">&times;</span>
+  <div class="box">
+    <div id="lb-media"></div>
+    <div class="cap" id="lb-cap"></div>
+  </div>
+</div>
+
+<script>
+const SAME_ORIGIN = location.port === "8077";
+const ORIGIN = window.VAULT_API || (SAME_ORIGIN ? "" : "http://127.0.0.1:8077");
+const API = ORIGIN + "/api/v1";
+
+let ALL = [];                 // every asset
+let VIEW = [];                // current display set (filtered or search result)
+let searchIds = null;         // Set of ids from a semantic search, or null
+const sel = { type:new Set(), source:new Set(), rating:new Set(), tags:new Set() };
+
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>(
+  {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+// messy tags: split comma-joined ("a, b, c"), trim, dedupe case-insensitively
+function cleanTags(tags){
+  const out=[], seen=new Set();
+  for(const raw of (tags||[])){
+    for(let t of String(raw).split(",")){
+      t=t.trim(); if(!t) continue;
+      const k=t.toLowerCase();
+      if(!seen.has(k)){ seen.add(k); out.push(t); }
+    }
+  }
+  return out;
+}
+function titleOf(a){
+  if(a.metadata && a.metadata.title) return a.metadata.title;
+  return a.id;
+}
+
+async function load(){
+  try{
+    const r = await fetch(`${API}/assets?limit=500`);
+    const d = await r.json();
+    ALL = (d.data||[]).map(a=>({...a, _tags:cleanTags(a.tags)}));
+    document.getElementById("health").classList.remove("off");
+  }catch(e){ ALL=[]; document.getElementById("health").classList.add("off"); }
+  buildFacets();
+  apply();
+  loadRetention();
+}
+
+function facetCounts(key){
+  const m=new Map();
+  for(const a of ALL){ const v=a[key]||"—"; m.set(v,(m.get(v)||0)+1); }
+  return [...m.entries()].sort((a,b)=>b[1]-a[1]);
+}
+function tagCounts(){
+  const m=new Map();
+  for(const a of ALL) for(const t of a._tags){
+    const k=t.toLowerCase(); m.set(k,(m.get(k)||0)+1);
+  }
+  return [...m.entries()].sort((a,b)=>b[1]-a[1]);
+}
+
+function chip(label,count,active,onclick){
+  const c=document.createElement("span");
+  c.className="chip"+(active?" on":"");
+  c.innerHTML=esc(label)+(count!=null?`<span class="ct">${count}</span>`:"");
+  c.onclick=onclick; return c;
+}
+function renderChips(elId,key){
+  const box=document.getElementById(elId); box.innerHTML="";
+  for(const [val,ct] of facetCounts(key)){
+    const label = key==="rating" ? ratingLabel(val) : val;
+    box.appendChild(chip(label,ct,sel[key].has(val),()=>toggle(key,val)));
+  }
+}
+function buildFacets(){
+  renderChips("f-type","type");
+  renderChips("f-source","source");
+  renderChips("f-rating","rating");
+  const box=document.getElementById("f-tags"); box.innerHTML="";
+  for(const [tag,ct] of tagCounts()){
+    box.appendChild(chip(tag,ct,sel.tags.has(tag),()=>toggle("tags",tag)));
+  }
+}
+function toggle(key,val){
+  sel[key].has(val)?sel[key].delete(val):sel[key].add(val);
+  buildFacets(); apply();
+}
+function toggleTags(){
+  const c=document.getElementById("f-tags");
+  c.classList.toggle("expanded");
+  document.getElementById("tagtoggle").textContent=c.classList.contains("expanded")?"show less":"show all";
+}
+function clearFilters(){
+  for(const k of Object.keys(sel)) sel[k].clear();
+  buildFacets(); apply();
+}
+
+function matches(a){
+  if(sel.type.size  && !sel.type.has(a.type))     return false;
+  if(sel.source.size&& !sel.source.has(a.source)) return false;
+  if(sel.rating.size&& !sel.rating.has(a.rating)) return false;
+  if(sel.tags.size){
+    const have=new Set(a._tags.map(t=>t.toLowerCase()));
+    for(const t of sel.tags) if(!have.has(t)) return false;  // AND
+  }
+  if(searchIds && !searchIds.has(a.id)) return false;
+  return true;
+}
+
+function apply(){
+  VIEW = ALL.filter(matches);
+  // keep semantic-search ordering when active
+  if(searchIds){
+    const order=[...searchIds]; VIEW.sort((x,y)=>order.indexOf(x.id)-order.indexOf(y.id));
+  }
+  render();
+  const anyFilter = Object.values(sel).some(s=>s.size) || searchIds;
+  document.getElementById("clearAll").style.display = anyFilter?"inline":"none";
+  document.getElementById("count").textContent =
+    `${VIEW.length} of ${ALL.length} assets` + (searchIds?" · semantic match":"");
+}
+
+function render(){
+  const grid=document.getElementById("grid"), empty=document.getElementById("empty");
+  if(!VIEW.length){ grid.innerHTML=""; empty.style.display="block"; return; }
+  empty.style.display="none";
+  grid.innerHTML = VIEW.map(a=>{
+    const tags=a._tags, shown=tags.slice(0,5);
+    const extra=tags.length-shown.length;
+    const tagHtml=shown.map(t=>`<span class="tag" onclick="addTag(event,'${esc(t.toLowerCase())}')">${esc(t)}</span>`).join("")
+      + (extra>0?`<span class="more">+${extra}</span>`:"");
+    const fileUrl = `${API}/file/${encodeURIComponent(a.id)}`;
+    let thumb;
+    if(a.type==="image"){
+      thumb = `<div class="thumb" onclick="openLb('${esc(a.id)}')">
+           <img loading="lazy" src="${fileUrl}" alt="">
+           <span class="badge">${esc(a.source)}</span>
+           <span class="badge r ${esc(a.rating)}">${esc(ratingLabel(a.rating))}</span>
+           ${a.has_image_embedding?`<button class="simbtn" title="Find visually similar"
+             onclick="event.stopPropagation();findSimilar('${esc(a.id)}')">&#8857; similar</button>`:""}
+         </div>`;
+    } else if(a.type==="video"){
+      thumb = `<div class="thumb" onclick="openLb('${esc(a.id)}')">
+           <video src="${fileUrl}#t=0.5" muted preload="metadata"></video>
+           <span class="badge">${esc(a.source)}</span>
+           <span class="badge r ${esc(a.rating)}">${esc(ratingLabel(a.rating))}</span>
+           <span class="playbadge">&#9654;</span>
+         </div>`;
+    } else {
+      thumb = `<div class="thumb doc">
+           <span class="glyph">&#128196;</span>
+           <span class="badge">${esc(a.source)}</span>
+           <span class="badge r ${esc(a.rating)}">${esc(ratingLabel(a.rating))}</span>
+         </div>`;
+    }
+    const rates = ["Gut","Brauchbar","Schlecht","Sinnlos"].map(r=>
+      `<button class="rate q-${r} ${a.rating===r?"on":""}" title="${ratingLabel(r)}"
+         onclick="setQuality(event,'${esc(a.id)}','${r}')">${RATE_GLYPH[r]}</button>`).join("");
+    return `<div class="item">
+      ${thumb}
+      <div class="body">
+        <div class="title">${esc(titleOf(a))}</div>
+        <div class="src">${esc(a.type)} · ${esc(a.source)}</div>
+        <div class="ttags">${tagHtml}</div>
+        <div class="acts">${rates}
+          <button class="del" title="Delete" onclick="del(event,'${esc(a.id)}')">del</button>
+        </div>
+      </div></div>`;
+  }).join("");
+}
+
+function addTag(ev,tag){ ev.stopPropagation(); if(!sel.tags.has(tag)){ sel.tags.add(tag); buildFacets(); apply(); } }
+
+// Wire values stay German (backend RATING_RANK + DB). Display = English alchemy.
+const RATE_GLYPH  = {Gut:"☉", Brauchbar:"☽", Schlecht:"♄", Sinnlos:"☠"};
+const RATING_LABEL = {Gut:"Gold", Brauchbar:"Silver", Schlecht:"Lead", Sinnlos:"Caput Mortuum"};
+const ratingLabel = r => RATING_LABEL[r] || r;
+
+async function setQuality(ev,id,rating){
+  ev.stopPropagation();
+  try{
+    const r = await fetch(`${API}/assets/${encodeURIComponent(id)}/quality`,{
+      method:"PUT", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({rating})});
+    if(!r.ok) return;
+    const a = ALL.find(x=>x.id===id); if(a) a.rating = rating;
+    buildFacets(); apply(); loadRetention();
+  }catch(e){}
+}
+
+async function del(ev,id){
+  ev.stopPropagation();
+  if(!confirm(`Delete ${id}? This removes the asset and its file.`)) return;
+  try{
+    await fetch(`${API}/assets/${encodeURIComponent(id)}`,{method:"DELETE"});
+    ALL = ALL.filter(x=>x.id!==id);
+    buildFacets(); apply(); loadRetention();
+  }catch(e){}
+}
+
+async function loadRetention(){
+  try{
+    const d = await (await fetch(`${API}/retention`)).json();
+    const n = (d.downgrade_count||0) + (d.delete_count||0);
+    document.getElementById("retain").textContent =
+      n ? `${d.delete_count} to purge · ${d.downgrade_count} to downgrade` : "";
+  }catch(e){}
+}
+
+async function cleanup(){
+  let d;
+  try{ d = await (await fetch(`${API}/retention`)).json(); }catch(e){ return; }
+  const n = (d.downgrade_count||0) + (d.delete_count||0);
+  if(!n){ alert("Nothing due for cleanup."); return; }
+  if(!confirm(`Cleanup now?\n\nDelete ${d.delete_count} Caput Mortuum (>30d, files removed)\nDowngrade ${d.downgrade_count} Lead (>14d) to Caput Mortuum`)) return;
+  try{
+    const r = await (await fetch(`${API}/cleanup`,{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({dry_run:false})})).json();
+    const mb = (r.freed_bytes/1048576).toFixed(1);
+    alert(`Deleted ${r.deleted.length}, downgraded ${r.downgraded.length}, freed ${mb} MB.`);
+    load();
+  }catch(e){ alert("Cleanup failed."); }
+}
+
+let mode = "text";   // "text" = MiniLM semantic; "visual" = CLIP text->image
+function setMode(m){
+  mode = m;
+  document.getElementById("mode-text").classList.toggle("on", m==="text");
+  document.getElementById("mode-visual").classList.toggle("on", m==="visual");
+  document.getElementById("q").placeholder = m==="visual"
+    ? "search image content…  (CLIP visual)" : "search by meaning…  (text)";
+}
+
+async function runSearch(){
+  const q=document.getElementById("q").value.trim();
+  if(!q){ clearSearch(); return; }
+  document.getElementById("count").textContent="searching…";
+  // dense embeddings score broadly (unrelated assets rarely fall below ~0.1),
+  // so rank-and-cap rather than threshold-filter: keep the best 24.
+  const url = mode==="visual"
+    ? `${API}/visual?q=${encodeURIComponent(q)}&top_k=24&min_score=0.18`
+    : `${API}/search?q=${encodeURIComponent(q)}&top_k=24&min_score=0.2`;
+  try{
+    const d = await (await fetch(url)).json();
+    if(mode==="visual" && d.clip===false){
+      document.getElementById("count").textContent="visual search unavailable (CLIP off)";
+      return;
+    }
+    searchIds=new Set((d.data||[]).map(h=>h.id));
+  }catch(e){ searchIds=new Set(); }
+  document.getElementById("clearSearch").style.display="inline";
+  apply();
+}
+
+async function findSimilar(id){
+  document.getElementById("count").textContent="finding similar…";
+  try{
+    const d = await (await fetch(`${API}/visual/similar/${encodeURIComponent(id)}?top_k=24`)).json();
+    const ids = [id, ...(d.data||[]).map(h=>h.id)];   // seed first, then matches
+    searchIds = new Set(ids);
+  }catch(e){ searchIds=new Set([id]); }
+  document.getElementById("q").value="";
+  document.getElementById("clearSearch").style.display="inline";
+  window.scrollTo({top:0,behavior:"smooth"});
+  apply();
+}
+
+function clearSearch(){
+  searchIds=null; document.getElementById("q").value="";
+  document.getElementById("clearSearch").style.display="none"; apply();
+}
+
+function openLb(id){
+  const a=ALL.find(x=>x.id===id); if(!a) return;
+  const url=`${API}/file/${encodeURIComponent(id)}`;
+  const media=document.getElementById("lb-media");
+  media.innerHTML = a.type==="video"
+    ? `<video src="${url}" controls autoplay style="max-width:90vw;max-height:74vh;border:1px solid var(--line)"></video>`
+    : `<img src="${url}" alt="" style="max-width:90vw;max-height:74vh;object-fit:contain;border:1px solid var(--line)">`;
+  document.getElementById("lb-cap").innerHTML=
+    `<span class="src">${esc(a.type)} · ${esc(a.source)} · ${esc(ratingLabel(a.rating))}</span>`
+    +a._tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("");
+  document.getElementById("lb").classList.add("show");
+}
+function closeLb(){
+  document.getElementById("lb").classList.remove("show");
+  document.getElementById("lb-media").innerHTML="";   // stop playback
+}
+document.addEventListener("keydown",e=>{ if(e.key==="Escape")closeLb(); });
+
+setMode("text");
+load();
+</script>
+<script src="/aether-bg.js" defer></script>
+</body>
+</html>
