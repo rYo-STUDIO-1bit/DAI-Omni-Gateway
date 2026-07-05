@@ -18,7 +18,10 @@
       "position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none";
     document.body.insertBefore(canvas, document.body.firstChild);
 
-    var gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+    // alpha:false skips per-frame compositor blending; AA is pointless for a
+    // soft fullscreen field; low-power keeps a permanent bg off the dGPU.
+    var glOpts = { alpha: false, antialias: false, powerPreference: "low-power" };
+    var gl = canvas.getContext("webgl", glOpts) || canvas.getContext("experimental-webgl", glOpts);
     if (!gl) { canvas.remove(); return; }
 
     var vs =
@@ -38,7 +41,8 @@
       "  vec2 u=f*f*(3.0-2.0*f);",
       "  return mix(mix(a,b,u.x),mix(c,d,u.x),u.y);",
       "}",
-      "float fbm(vec2 p){float v=0.0,a=0.5;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.02;a*=0.5;}return v;}",
+      // 4 octaves: visually identical at 10% haze opacity, ~20% cheaper than 5
+      "float fbm(vec2 p){float v=0.0,a=0.5;for(int i=0;i<4;i++){v+=a*noise(p);p*=2.02;a*=0.5;}return v;}",
 
       "void main(){",
       "  vec2 st=gl_FragCoord.xy/u_resolution.xy;",
@@ -114,7 +118,7 @@
     var uMouse = gl.getUniformLocation(prog, "u_mouse");
     var uTime = gl.getUniformLocation(prog, "u_time");
 
-    var mouse = { x: 0.5, y: 0.5 };
+    var mouse = { x: -1, y: -1 };  // off-canvas: no glow until the cursor moves
     window.addEventListener("mousemove", function (e) {
       mouse.x = e.clientX / window.innerWidth;
       mouse.y = 1.0 - e.clientY / window.innerHeight;
@@ -138,30 +142,43 @@
       gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform2f(uMouse, mouse.x, mouse.y);
-      gl.uniform1f(uTime, t * 0.001);
+      // wrap at 12h so float precision never decays on always-on dashboards
+      gl.uniform1f(uTime, (t % 43200000) * 0.001);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       raf = requestAnimationFrame(frame);
     }
 
     var raf;
+
+    // GPU reset / driver restart: stop cleanly, fall back to the plain void bg
+    canvas.addEventListener("webglcontextlost", function (e) {
+      e.preventDefault();
+      cancelAnimationFrame(raf);
+      canvas.remove();
+    });
+
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
-      size();
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.useProgram(prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.enableVertexAttribArray(aPos);
-      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform2f(uMouse, 0.5, 0.5);
-      gl.uniform1f(uTime, 8.0); // a settled frame
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      var drawStatic = function () {
+        size();
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        gl.uniform2f(uMouse, -1.0, -1.0);
+        gl.uniform1f(uTime, 8.0); // a settled frame
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      };
+      drawStatic();
+      window.addEventListener("resize", drawStatic); // else the frame stretches
     } else {
       raf = requestAnimationFrame(frame);
       // pause when tab hidden (rAF already halts; guard against drift on resume)
       document.addEventListener("visibilitychange", function () {
         if (document.hidden) { cancelAnimationFrame(raf); }
-        else { raf = requestAnimationFrame(frame); }
+        else { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
       });
     }
   }

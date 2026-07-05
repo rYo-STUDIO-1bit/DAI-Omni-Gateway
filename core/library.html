@@ -175,6 +175,11 @@
   .chip:active{transform:translateY(1px)} .rate{transition:filter 120ms,transform 120ms var(--ease)}
   .rate:hover{transform:translateY(-1px)}
 
+  /* keyboard: visible focus + entrance animation only on first render */
+  [role="button"]:focus-visible,button:focus-visible,.thumb:focus-visible{
+    outline:1px solid var(--lapis);outline-offset:2px}
+  .grid.settled .item{animation:none}
+
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -225,7 +230,7 @@
   </div>
   <div class="fgroup" style="margin-bottom:6px">
     <div class="lab">Tags
-      <span id="tagtoggle" class="meta clr" style="display:inline;margin:0;font-size:10px" onclick="toggleTags()">show all</span>
+      <span id="tagtoggle" class="meta clr" role="button" tabindex="0" style="display:inline;margin:0;font-size:10px" onclick="toggleTags()">show all</span>
     </div>
     <div class="chips tagcloud" id="f-tags"></div>
   </div>
@@ -233,7 +238,7 @@
   <!-- meta bar -->
   <div class="meta">
     <span id="count">…</span>
-    <span class="clr" id="clearAll" onclick="clearFilters()" style="display:none">reset filters</span>
+    <span class="clr" id="clearAll" role="button" tabindex="0" onclick="clearFilters()" style="display:none">reset filters</span>
     <span class="grow"></span>
     <span class="warn" id="retain"></span>
     <button class="ghost danger" onclick="cleanup()" title="Downgrade stale Schlecht, purge stale Sinnlos">Cleanup…</button>
@@ -246,7 +251,7 @@
 
 <!-- lightbox -->
 <div id="lb" onclick="if(event.target.id==='lb'||event.target.classList.contains('x'))closeLb()">
-  <span class="x">&times;</span>
+  <span class="x" role="button" tabindex="0" aria-label="Close" onclick="closeLb()">&times;</span>
   <div class="box">
     <div id="lb-media"></div>
     <div class="cap" id="lb-cap"></div>
@@ -265,6 +270,11 @@ const sel = { type:new Set(), source:new Set(), rating:new Set(), tags:new Set()
 
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>(
   {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+// For values inside inline onclick='fn("...")' handlers: escape for the JS
+// string context FIRST (backslash + quote), THEN esc() for the HTML attribute.
+// Without this, a tag like d'art breaks the handler (attr entities decode
+// before JS parses) and crafted third-party tags could inject script.
+function jsq(s){ return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
 
 // messy tags: split comma-joined ("a, b, c"), trim, dedupe case-insensitively
 function cleanTags(tags){
@@ -285,9 +295,16 @@ function titleOf(a){
 
 async function load(){
   try{
-    const r = await fetch(`${API}/assets?limit=500`);
-    const d = await r.json();
-    ALL = (d.data||[]).map(a=>({...a, _tags:cleanTags(a.tags)}));
+    // Page through /assets (server caps 500/request) so the library never
+    // silently truncates once the vault outgrows one page.
+    ALL = [];
+    for(let offset=0; offset<10000; offset+=500){
+      const r = await fetch(`${API}/assets?limit=500&offset=${offset}`);
+      const d = await r.json();
+      const batch = (d.data||[]).map(a=>({...a, _tags:cleanTags(a.tags)}));
+      ALL.push(...batch);
+      if(batch.length<500) break;
+    }
     document.getElementById("health").classList.remove("off");
   }catch(e){ ALL=[]; document.getElementById("health").classList.add("off"); }
   buildFacets();
@@ -312,7 +329,10 @@ function chip(label,count,active,onclick){
   const c=document.createElement("span");
   c.className="chip"+(active?" on":"");
   c.innerHTML=esc(label)+(count!=null?`<span class="ct">${count}</span>`:"");
-  c.onclick=onclick; return c;
+  c.onclick=onclick;
+  c.tabIndex=0; c.setAttribute("role","button");
+  c.setAttribute("aria-pressed", active?"true":"false");
+  return c;
 }
 function renderChips(elId,key){
   const box=document.getElementById(elId); box.innerHTML="";
@@ -376,20 +396,20 @@ function render(){
   grid.innerHTML = VIEW.map(a=>{
     const tags=a._tags, shown=tags.slice(0,5);
     const extra=tags.length-shown.length;
-    const tagHtml=shown.map(t=>`<span class="tag" onclick="addTag(event,'${esc(t.toLowerCase())}')">${esc(t)}</span>`).join("")
+    const tagHtml=shown.map(t=>`<span class="tag" role="button" tabindex="0" onclick="addTag(event,'${esc(jsq(t.toLowerCase()))}')">${esc(t)}</span>`).join("")
       + (extra>0?`<span class="more">+${extra}</span>`:"");
     const fileUrl = `${API}/file/${encodeURIComponent(a.id)}`;
     let thumb;
     if(a.type==="image"){
-      thumb = `<div class="thumb" onclick="openLb('${esc(a.id)}')">
+      thumb = `<div class="thumb" role="button" tabindex="0" aria-label="Open ${esc(titleOf(a))}" onclick="openLb('${esc(jsq(a.id))}')">
            <img loading="lazy" src="${fileUrl}" alt="">
            <span class="badge">${esc(a.source)}</span>
            <span class="badge r ${esc(a.rating)}">${esc(ratingLabel(a.rating))}</span>
            ${a.has_image_embedding?`<button class="simbtn" title="Find visually similar"
-             onclick="event.stopPropagation();findSimilar('${esc(a.id)}')">&#8857; similar</button>`:""}
+             onclick="event.stopPropagation();findSimilar('${esc(jsq(a.id))}')">&#8857; similar</button>`:""}
          </div>`;
     } else if(a.type==="video"){
-      thumb = `<div class="thumb" onclick="openLb('${esc(a.id)}')">
+      thumb = `<div class="thumb" role="button" tabindex="0" aria-label="Open ${esc(titleOf(a))}" onclick="openLb('${esc(jsq(a.id))}')">
            <video src="${fileUrl}#t=0.5" muted preload="metadata"></video>
            <span class="badge">${esc(a.source)}</span>
            <span class="badge r ${esc(a.rating)}">${esc(ratingLabel(a.rating))}</span>
@@ -404,18 +424,22 @@ function render(){
     }
     const rates = ["Gut","Brauchbar","Schlecht","Sinnlos"].map(r=>
       `<button class="rate q-${r} ${a.rating===r?"on":""}" title="${ratingLabel(r)}"
-         onclick="setQuality(event,'${esc(a.id)}','${r}')">${RATE_GLYPH[r]}</button>`).join("");
-    return `<div class="item">
+         onclick="setQuality(event,'${esc(jsq(a.id))}','${r}')">${RATE_GLYPH[r]}</button>`).join("");
+    return `<div class="item" data-id="${esc(a.id)}">
       ${thumb}
       <div class="body">
         <div class="title">${esc(titleOf(a))}</div>
         <div class="src">${esc(a.type)} · ${esc(a.source)}</div>
         <div class="ttags">${tagHtml}</div>
         <div class="acts">${rates}
-          <button class="del" title="Delete" onclick="del(event,'${esc(a.id)}')">del</button>
+          <button class="del" title="Delete" onclick="del(event,'${esc(jsq(a.id))}')">del</button>
         </div>
       </div></div>`;
   }).join("");
+  // Entrance animation only on the first render — re-renders (rating clicks,
+  // chip toggles) must not replay fadeUp across the whole grid.
+  if(!grid.classList.contains("settled"))
+    setTimeout(()=>grid.classList.add("settled"), 800);
 }
 
 function addTag(ev,tag){ ev.stopPropagation(); if(!sel.tags.has(tag)){ sel.tags.add(tag); buildFacets(); apply(); } }
@@ -434,6 +458,8 @@ async function setQuality(ev,id,rating){
     if(!r.ok) return;
     const a = ALL.find(x=>x.id===id); if(a) a.rating = rating;
     buildFacets(); apply(); loadRetention();
+    // re-render destroyed the clicked button — put keyboard focus back
+    document.querySelector(`.item[data-id="${CSS.escape(id)}"] .rate.q-${rating}`)?.focus();
   }catch(e){}
 }
 
@@ -441,7 +467,8 @@ async function del(ev,id){
   ev.stopPropagation();
   if(!confirm(`Delete ${id}? This removes the asset and its file.`)) return;
   try{
-    await fetch(`${API}/assets/${encodeURIComponent(id)}`,{method:"DELETE"});
+    const r = await fetch(`${API}/assets/${encodeURIComponent(id)}`,{method:"DELETE"});
+    if(!r.ok) return;  // don't drop it from the UI if the server refused
     ALL = ALL.filter(x=>x.id!==id);
     buildFacets(); apply(); loadRetention();
   }catch(e){}
@@ -536,11 +563,23 @@ function closeLb(){
   document.getElementById("lb").classList.remove("show");
   document.getElementById("lb-media").innerHTML="";   // stop playback
 }
-document.addEventListener("keydown",e=>{ if(e.key==="Escape")closeLb(); });
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){ closeLb(); return; }
+  // keyboard activation for the span/div "buttons" (chips, tags, thumbs, ×)
+  if((e.key==="Enter"||e.key===" ") && e.target.matches && e.target.matches('[role="button"]:not(button)')){
+    e.preventDefault(); e.target.click();
+  }
+});
 
 setMode("text");
 load();
+
+// Load the shared BG from the API origin so file:// / cross-port pages get it too.
+(function(){
+  var s = document.createElement("script");
+  s.src = ORIGIN + "/aether-bg.js";
+  document.body.appendChild(s);
+})();
 </script>
-<script src="/aether-bg.js" defer></script>
 </body>
 </html>

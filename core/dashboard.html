@@ -286,9 +286,11 @@ function getActiveTags() {
 
 // --- Logs & Stats ---
 const logEl = document.getElementById("log");
+function escHtml(s){ return String(s).replace(/[&<>"']/g, c => (
+  {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
 function logMsg(msg, cls=""){
   const d = new Date().toLocaleTimeString();
-  logEl.innerHTML += `\n<span class="${cls}">[${d}] ${msg}</span>`;
+  logEl.innerHTML += `\n<span class="${cls}">[${d}] ${escHtml(msg)}</span>`;
   logEl.scrollTop = logEl.scrollHeight;
 }
 
@@ -298,11 +300,12 @@ async function loadStats() {
     if(r.ok) {
       document.getElementById("health").classList.remove("off");
       const st = await r.json();
-      const assets = st.counts?.assets || 0;
-      const embs = (st.counts?.embeddings?.text || 0) + (st.counts?.embeddings?.clip || 0);
+      // get_stats() returns {total_assets, rating_distribution, system_usage}
+      const assets = st.total_assets || 0;
+      const gold = st.rating_distribution?.Gut || 0;
       document.getElementById("stats").innerHTML = `
         <div class="stat"><div class="val">${assets}</div><div class="lab">Total Assets</div></div>
-        <div class="stat"><div class="val">${embs}</div><div class="lab">Embeddings</div></div>
+        <div class="stat"><div class="val">${gold}</div><div class="lab">Gold Rated</div></div>
       `;
     } else {
       document.getElementById("health").classList.add("off");
@@ -386,7 +389,13 @@ document.querySelectorAll(".engine-btn").forEach(btn=>{
 // Init
 renderTags();
 loadStats();
+
+// Load the shared BG from the API origin so file:// / cross-port pages get it too.
+(function(){
+  var s = document.createElement("script");
+  s.src = ORIGIN + "/aether-bg.js";
+  document.body.appendChild(s);
+})();
 </script>
-<script src="/aether-bg.js" defer></script>
 </body>
 </html>

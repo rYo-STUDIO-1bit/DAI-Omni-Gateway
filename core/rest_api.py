@@ -9,6 +9,7 @@ Run:
 
 Endpoints (prefix /api/v1):
     GET  /                       health check
+    GET  /api/trends             tag-frequency design trends (agent-facing, no /v1)
     GET  /api/v1/stats           vault statistics
     GET  /api/v1/{system}        query (q= text OR tags= comma list)
     POST /api/v1/assets          add asset
@@ -18,6 +19,7 @@ Tests override get_api() to inject a temp-DB VaultAPI, so no live server
 or real vault is touched.
 """
 
+from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Optional, Any
 
@@ -146,6 +148,40 @@ def health() -> Dict[str, Any]:
         "systems": list(SYSTEM_MAPPINGS.keys()),
         "ratings": sorted(RATING_RANK, key=RATING_RANK.get),
     }
+
+
+# Fallback when the vault has no tagged assets yet — same shape the
+# hermes-langgraph ingest_node uses as its own offline fallback.
+_SEED_TRENDS = [
+    {"trend": "glassmorphism", "color": "lapis", "micro_motion": "spring_bounce"},
+    {"trend": "brutalist_type", "color": "ember", "micro_motion": "hard_cut"},
+    {"trend": "aether_gradients", "color": "gold", "micro_motion": "slow_drift"},
+]
+
+
+@app.get("/api/trends")
+def trends_route(
+    top_k: int = Query(8, ge=1, le=25),
+    sample: int = Query(200, ge=10, le=500),
+    api: VaultAPI = Depends(get_api),
+) -> List[Dict[str, Any]]:
+    """Design-trend signals for generative agents (hermes-langgraph ingest_node).
+
+    Tag frequencies over the newest `sample` vault assets, returned as a plain
+    list so consumers can prompt-inject it verbatim. Seed trends when the
+    vault is too thin to say anything.
+    """
+    counts = Counter(
+        tag.strip().lower()
+        for asset in api.list_assets(limit=sample)
+        for tag in (asset.get("tags") or [])
+        if isinstance(tag, str) and tag.strip()
+    )
+    data = [
+        {"trend": tag, "count": n, "source": "vault"}
+        for tag, n in counts.most_common(top_k)
+    ]
+    return data or _SEED_TRENDS
 
 
 @app.get("/api/v1/stats")
