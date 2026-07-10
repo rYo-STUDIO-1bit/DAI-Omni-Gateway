@@ -2,6 +2,18 @@ import fs from 'fs';
 import path from 'path';
 import chalk from 'chalk';
 
+// Serialize an untrusted value as a safe YAML double-quoted scalar.
+// Prevents frontmatter injection (newlines, colons, ---, quotes) from scraped data.
+function yamlStr(value) {
+    const escaped = String(value ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/"/g, '\\"')
+        .replace(/\r/g, '\\r')
+        .replace(/\n/g, '\\n')
+        .replace(/\t/g, '\\t');
+    return `"${escaped}"`;
+}
+
 export async function exportToObsidian(extractedData, channelId, metadata, vaultPath) {
     if (!fs.existsSync(vaultPath)) {
         console.log(chalk.red(`[Error] Obsidian Vault path does not exist: ${vaultPath}`));
@@ -23,15 +35,15 @@ export async function exportToObsidian(extractedData, channelId, metadata, vault
         const filePath = path.join(folderPath, fileName);
 
         let content = `---\n`;
-        content += `tags: [discord-scrape, ingestion, raw-data, ${cleanServerName.toLowerCase().replace(/\s+/g, '-')}]\n`;
-        
+        content += `tags: [discord-scrape, ingestion, raw-data, ${yamlStr(cleanServerName.toLowerCase().replace(/\s+/g, '-'))}]\n`;
+
         if (item.tags && item.tags.length > 0) {
-            content += `forum_tags: [${item.tags.join(', ')}]\n`;
+            content += `forum_tags: [${item.tags.map(yamlStr).join(', ')}]\n`;
         }
-        
+
         content += `date: ${dateStr}\n`;
-        content += `server: ${metadata.serverName}\n`;
-        content += `channel: ${metadata.channelName}\n`;
+        content += `server: ${yamlStr(metadata.serverName)}\n`;
+        content += `channel: ${yamlStr(metadata.channelName)}\n`;
         content += `processed: false\n`;
         content += `---\n\n`;
         content += `# ${item.title}\n\n`;
